@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: new_barbershop_database
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Ricardo123
+      MYSQL_DATABASE: new_barbershop
+    ports:
+      - "3306:3306"
+    volumes:
+      - database:/var/lib/mysql
+    networks:
+      - python-net
+
+  web:
+    build: .
+    container_name: new_barbershop_app
+    restart: always
+    volumes:
+      - .:/app
+    ports:
+      - "5000:8000"
+    environment:
+      - DB_HOST=db
+      - DB_USER=root
+      - DB_PASS=Ricardo123
+      - DB_NAME=new_barbershop
+    depends_on:
+      - db
+    networks:
+      - python-net
+
+volumes:
+  database:
+
+networks:
+  python-net:
+    driver: bridge
